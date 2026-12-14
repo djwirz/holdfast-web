@@ -13,7 +13,7 @@ The page, its image and its tests are here (ADR 0002). The demo GIF recording is
 - `pnpm test:e2e`: builds the image and runs Playwright against it. Needs `docker compose up -d --wait`, `pnpm holdfast:fetch` (holdfast at the commit pinned in `scripts/fetch-holdfast.sh`) and `pnpm exec playwright install chromium` once.
 - `pnpm test:e2e:stripe`: the real-card flow, by hand, with the test keys in `.env.local`.
 - `pnpm demo:gif`: records `docs/demo.gif` (two bidders, two API instances, real Stripe test mode; checks Stripe's record of the holds), ffmpeg in Docker. Same needs as `pnpm test:e2e:stripe`. holdfast's README shows the GIF, so copy it there when re-recording.
-- `pnpm test:smoke` with `SMOKE_URL=https://…`: checks a deployed UI in front of either API. Signs nobody in, places no bid.
+- `pnpm test:smoke` with `SMOKE_URL=https://…`: checks a deployed UI in front of either API. Signs nobody in, places no bid. `smoke.yml` runs it against each demo after its deploy.
 - Layout: `src` (Vite + React; the live view is a pure reducer in `src/live.ts`), `e2e` (Playwright), `Caddyfile` (the proxy). `vendor/` is ignored. Use `.ts` import paths and only erasable syntax.
 - Prettier skips Markdown on purpose: never reformat docs or merged ADRs.
 
