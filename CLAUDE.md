@@ -34,3 +34,6 @@ The page, its image and its tests are here (ADR 0002). The demo GIF recording is
 - Never employer code, data or names beyond what's public. Stripe **test mode** only; synthetic data only.
 - Secrets never in the repo, logs or PR text. Nothing secret belongs in the UI or its image.
 - Numbers in docs: honest estimates in words, never false precision.
+
+## Local differences
+- Developing against a deployed API: sign-in and bidding from localhost likely won't work, because the API refuses writes from another `Origin` and the Vite proxy keeps the page's (`changeOrigin: false`). Read from the code, not tried. Don't weaken the API's origin check without asking.
