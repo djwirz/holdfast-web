@@ -8,7 +8,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 REPO=https://github.com/djwirz/holdfast.git
-COMMIT=18347f1a86badc4d2f89dc22f450a10be2ce964a
+COMMIT=1b7c28cd70334e9b4cbed434e5fdc82d8d14180a
 DIR=vendor/holdfast
 
 node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 26 ? 0 : 1)' || {
