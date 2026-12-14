@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { type Browser, type BrowserContext, type Page, expect, test } from '@playwright/test';
-import { serverDir, serverEnv } from '../playwright.config.ts';
+import { serverDir, serverEnv } from './backends/holdfast.ts';
 import { addCard, bid, bidder, seedAuction } from './support.ts';
 
 test.skip(process.env['DEMO_GIF'] !== '1', 'run with pnpm demo:gif');
@@ -95,7 +95,7 @@ test('two bidders, live, through to the close', async ({ browser }) => {
     ],
     {
       cwd: serverDir,
-      env: { ...process.env, ...serverEnv },
+      env: { ...process.env, ...serverEnv('http://localhost:4173') },
       encoding: 'utf8',
     },
   );

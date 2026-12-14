@@ -26,4 +26,22 @@ pnpm exec playwright install chromium
 pnpm test:e2e
 ```
 
-That builds the image and runs a bid war, accessibility checks and proxy restarts against holdfast at a pinned commit. To work on the page, start an API from its repo and run `pnpm dev`. `pnpm demo:gif` records the two-bidder GIF in holdfast's README, against real Stripe test mode (keys in `.env.local`).
+That builds the image and runs a bid war, accessibility checks and proxy restarts against holdfast at a pinned commit.
+
+The same tests run against holdfast-ex at its own pinned commit ([ADR 0003](docs/adr/0003-test-the-ui-against-both-apis.md)). That also needs the Elixir and Erlang/OTP versions it names:
+
+```bash
+pnpm holdfast:fetch
+```
+
+```bash
+pnpm holdfast-ex:fetch
+```
+
+```bash
+docker compose -f vendor/holdfast-ex/compose.yaml up -d --wait
+```
+
+```bash
+pnpm test:e2e:ex
+``` To work on the page, start an API from its repo and run `pnpm dev`. `pnpm demo:gif` records the two-bidder GIF in holdfast's README, against real Stripe test mode (keys in `.env.local`).

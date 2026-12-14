@@ -75,6 +75,58 @@ jobs:
             test-results/
           retention-days: 7
 
+  e2e-elixir:
+    name: End-to-end (UI image against pinned holdfast-ex)
+    # setup-beam names the Ubuntu release it has builds for.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      # As holdfast-ex's compose.yaml has it, which its config expects.
+      postgres:
+        image: postgres:18.7
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5434:5432']
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 2s --health-timeout 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Reads the pnpm version from packageManager in package.json.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      # For the shared Stripe fake, which holdfast-ex's node calls.
+      - run: pnpm holdfast:fetch
+      # Fetched first: it names the Elixir and OTP versions.
+      - run: scripts/fetch-holdfast-ex.sh --no-build
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1.24.1
+        id: beam
+        with:
+          version-file: vendor/holdfast-ex/.tool-versions
+          version-type: strict
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            vendor/holdfast-ex/deps
+            vendor/holdfast-ex/_build
+          key: ex-${{ runner.os }}-${{ steps.beam.outputs.otp-version }}-${{ steps.beam.outputs.elixir-version }}-${{ hashFiles('scripts/fetch-holdfast-ex.sh') }}
+      - run: pnpm holdfast-ex:fetch
+      # Builds the image, then runs the same tests against holdfast-ex.
+      - run: pnpm test:e2e:ex
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report-elixir
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
   gitleaks:
     name: Secret scan
     runs-on: ubuntu-latest

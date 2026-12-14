@@ -1,9 +1,9 @@
 // The page served on its own (ADR 0002): what the UI image's proxy must keep true that one
 // origin used to give for free. It runs its own API instance and its own UI container, so it
 // can restart either mid-auction. `pnpm test:e2e` builds the image first.
-import { type ChildProcess, execFileSync, spawn } from 'node:child_process';
+import { type ChildProcess, execFileSync } from 'node:child_process';
 import { expect, test } from '@playwright/test';
-import { serverDir, serverEnv } from '../playwright.config.ts';
+import { backend } from './backend.ts';
 import { bid, bidder, seedAuction } from './support.ts';
 
 const API_PORT = 3100;
@@ -25,20 +25,10 @@ async function until(url: string): Promise<void> {
     .toBe(200);
 }
 
-/** One server instance beside the two the run already has, sharing their fake and database. */
+/** One more API instance beside the run's, serving this UI. */
 async function startApi(): Promise<void> {
-  api = spawn(process.execPath, ['src/main.ts'], {
-    cwd: serverDir,
-    env: {
-      ...process.env,
-      ...serverEnv,
-      APP_ORIGIN: UI,
-      PORT: String(API_PORT),
-      FAKE_PAYMENTS_URL: 'http://127.0.0.1:4010',
-    },
-    stdio: 'ignore',
-  });
-  await until(`http://localhost:${String(API_PORT)}/api/healthz`);
+  api = backend.startInstance(UI, API_PORT);
+  await until(`http://localhost:${String(API_PORT)}${backend.healthPath}`);
 }
 
 async function stopApi(): Promise<void> {

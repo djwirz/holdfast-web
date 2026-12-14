@@ -1,16 +1,9 @@
-import { execFileSync, spawnSync } from 'node:child_process';
 import { type Browser, type Page, expect } from '@playwright/test';
-import { serverDir, serverEnv } from '../playwright.config.ts';
+import { backend } from './backend.ts';
 
-/** A fresh open auction ending in `seconds`, made with the validated create function. */
+/** A fresh open auction ending in `seconds`, made by the API's own code. */
 export function seedAuction(seconds: number, title?: string): { id: string; title: string } {
-  const args = ['src/seed-e2e.ts', String(seconds), ...(title ? [title] : [])];
-  const out = execFileSync(process.execPath, args, {
-    cwd: serverDir,
-    env: { ...process.env, ...serverEnv },
-    encoding: 'utf8',
-  });
-  return JSON.parse(out.trim().split('\n').at(-1) ?? '{}') as { id: string; title: string };
+  return backend.seed(seconds, title);
 }
 
 /** A bidder in their own browser context, signed in through the dev form on the page. */
@@ -20,7 +13,7 @@ export async function bidder(browser: Browser, name: string, path: string): Prom
   await page.goto(path);
   await page.getByLabel('Dev sign-in name').fill(name);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByText(`Signed in as dev-${name}`)).toBeVisible();
+  await expect(page.getByText(`Signed in as ${backend.devLogin(name)}`)).toBeVisible();
   return page;
 }
 
@@ -31,21 +24,11 @@ export async function bid(page: Page, dollars: string): Promise<void> {
 }
 
 /**
- * The invariant checker CLI against the running stack: waits until the auction has settled,
- * then checks all five invariants with the shared fake's record. Any violation, or any outbox
- * row that gave up, makes it exit non-zero.
+ * The API's invariant checker against the running stack: waits until the auction has settled,
+ * then checks the invariants with the shared fake's record.
  */
-export function checkInvariants(auctionId: string): { ok: boolean; output: string } {
-  const run = spawnSync(
-    process.execPath,
-    ['src/check-invariants.ts', '--auction', auctionId, '--wait', '60'],
-    {
-      cwd: serverDir,
-      env: { ...process.env, ...serverEnv },
-      encoding: 'utf8',
-    },
-  );
-  return { ok: run.status === 0, output: `${run.stdout}${run.stderr}` };
+export function checkInvariants(auctionId: string) {
+  return backend.check(auctionId);
 }
 
 /** Saves a test card through Stripe's card form on the page (real test mode only). */
