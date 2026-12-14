@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { type AuctionSummary, type Config, type Me, api } from './api.ts';
 import { AuctionPage } from './AuctionPage.tsx';
 import { Header } from './Header.tsx';
-import { navigate, usePath } from './hooks.ts';
+import { RETRY_MS, navigate, usePath } from './hooks.ts';
 import { money } from './live.ts';
 import './styles.css';
 
@@ -11,25 +11,35 @@ function App() {
   const path = usePath();
   const [config, setConfig] = useState<Config | null>(null);
   const [me, setMe] = useState<Me | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  // Counted, so that each failure schedules the next try.
+  const [failures, setFailures] = useState(0);
 
   const refresh = useCallback(() => {
     Promise.all([api.config(), api.me()]).then(
       ([c, m]) => {
         setConfig(c);
         setMe(m);
+        setFailures(0);
       },
       () => {
-        setError('The server isn’t answering. Try again in a moment.');
+        setFailures((n) => n + 1);
       },
     );
   }, []);
   useEffect(refresh, [refresh]);
+  // The API may only be restarting, so keep asking until it answers.
+  useEffect(() => {
+    if (failures === 0) return;
+    const timer = setTimeout(refresh, RETRY_MS);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [failures, refresh]);
 
-  if (error) {
+  if (failures > 0) {
     return (
       <main>
-        <p role="alert">{error}</p>
+        <p role="alert">The server isn’t answering. Trying again…</p>
       </main>
     );
   }
@@ -59,9 +69,23 @@ function App() {
 function Home() {
   const [auctions, setAuctions] = useState<AuctionSummary[] | null>(null);
   useEffect(() => {
-    void api.auctions().then((r) => {
-      setAuctions(r.auctions);
-    });
+    let retry: ReturnType<typeof setTimeout> | undefined;
+    let left = false;
+    const load = () => {
+      api.auctions().then(
+        (r) => {
+          if (!left) setAuctions(r.auctions);
+        },
+        () => {
+          if (!left) retry = setTimeout(load, RETRY_MS);
+        },
+      );
+    };
+    load();
+    return () => {
+      left = true;
+      clearTimeout(retry);
+    };
   }, []);
   return (
     <main>

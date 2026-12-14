@@ -4,7 +4,8 @@ import { type AuctionView, type StreamMessage, apply } from './live.ts';
 
 export type Connection = 'connecting' | 'live' | 'reconnecting' | 'gone';
 
-const RETRY_MS = 2_000;
+/** How long to wait before asking an API that didn't answer again. */
+export const RETRY_MS = 2_000;
 
 /**
  * The auction's live view over SSE. EventSource reconnects on its own and sends the last

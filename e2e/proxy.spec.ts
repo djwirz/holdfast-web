@@ -178,3 +178,24 @@ test('the page recovers when the UI or its API restarts mid-auction', async ({ b
   await expect(price).toHaveText('$12.00', { timeout: 30_000 });
   await expect(live).toBeVisible();
 });
+
+test('a page opened while its API is down loads once it is back', async ({ page }) => {
+  await stopApi();
+  await page.goto(UI);
+  // Longer than the proxy waits, so the first load has failed.
+  await expect(page.getByRole('alert')).toContainText('isn’t answering', { timeout: 30_000 });
+  await startApi();
+  await expect(page.getByRole('heading', { name: 'Auctions' })).toBeVisible({ timeout: 30_000 });
+});
+
+test('the auction list loads on a later try if the first one fails', async ({ page }) => {
+  let failed = false;
+  await page.route('**/api/auctions', async (route) => {
+    if (failed) return route.continue();
+    failed = true;
+    return route.fulfill({ status: 502 });
+  });
+  const auction = seedAuction(60);
+  await page.goto(UI);
+  await expect(page.getByRole('link', { name: auction.title })).toBeVisible();
+});
