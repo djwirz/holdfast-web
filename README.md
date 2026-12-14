@@ -3,7 +3,7 @@
 The browser UI for Holdfast, a real-time auction demo. It's built to be deployed on its own in front of either API, so the page and the APIs release separately.
 
 ## The Holdfast family
-One problem, that a bid counts only once a card hold covers it, solved twice behind one HTTP and SSE contract and one page, and recorded from outside. Stripe test mode and synthetic data throughout.
+One problem, that a bid counts only once a card hold covers it, solved twice behind one HTTP and SSE contract and one page, and recorded from outside. No real money and only synthetic data throughout.
 
 | Repo | What it is | See it |
 |---|---|---|
