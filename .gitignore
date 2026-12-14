@@ -10,3 +10,5 @@ test-results/
 vendor/
 *.log
 *.tsbuildinfo
+# pnpm demo:gif writes it; holdfast keeps the committed copy, in its README.
+docs/demo.gif

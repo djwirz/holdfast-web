@@ -11,7 +11,8 @@ vendor
 docs
 e2e/*
 !e2e/tsconfig.json
-scripts
+scripts/*
+!scripts/tsconfig.json
 playwright-report
 test-results
 **/*.test.ts
