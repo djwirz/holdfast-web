@@ -150,6 +150,11 @@ test('a resume with Last-Event-ID gets the missed events through the proxy', asy
   expect(resumed).not.toContain('event: snapshot');
 });
 
+test('an auction that does not exist says so, rather than retrying', async ({ page }) => {
+  await page.goto(`${UI}/auctions/00000000-0000-4000-8000-000000000000`);
+  await expect(page.getByRole('heading', { name: 'Auction not found' })).toBeVisible();
+});
+
 test('the page recovers when the UI or its API restarts mid-auction', async ({ browser }) => {
   const auction = seedAuction(150);
   const path = `/auctions/${auction.id}`;
