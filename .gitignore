@@ -1,0 +1,12 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+dist-types/
+playwright-report/
+test-results/
+vendor/
+*.log
+*.tsbuildinfo

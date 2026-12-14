@@ -1,0 +1,67 @@
+# The page on its own (ADR 0002): the built files, plus /api/* forwarded to one backend, so
+# the browser still sees one origin. Nothing here knows which backend it's in front of.
+{
+	admin off
+	# TLS ends at the host's edge; this serves plain HTTP behind it.
+	auto_https off
+	persist_config off
+}
+
+:{$PORT:8080} {
+	# The page's own health, independent of the API, so a UI deploy doesn't need one up.
+	handle /_ui/healthz {
+		respond "ok" 200
+	}
+
+	handle /api/* {
+		# Who's calling, for the API's per-address rate limits. Railway's edge sets X-Real-IP
+		# and overwrites a caller's copy; without an edge (locally) it's the peer.
+		map {http.request.header.X-Real-IP} {visitor} {
+			"" {remote_host}
+			default {http.request.header.X-Real-IP}
+		}
+		reverse_proxy {
+			# Looked up again every few seconds, so each replica gets traffic and a
+			# replaced one drops out.
+			dynamic a {
+				name {$API_HOST}
+				port {$API_PORT:8080}
+				refresh 2s
+			}
+			# Event streams go out as they arrive.
+			flush_interval -1
+			# Wait out an API restart instead of answering 502: EventSource gives up for good
+			# on an error status. Only a failed connection is retried for a POST.
+			lb_try_duration 10s
+			lb_try_interval 250ms
+			header_up X-Forwarded-For {visitor}
+			header_up X-Real-IP {visitor}
+		}
+	}
+
+	handle {
+		root * /srv
+		# A page route such as /auctions/:id is the page's to handle: send it the app shell.
+		@page {
+			method GET HEAD
+			header Accept *text/html*
+			not file
+		}
+		rewrite @page /index.html
+		# Vite fingerprints everything under assets/, so those never change; the page itself
+		# is re-fetched so a deploy takes effect at once.
+		@asset {
+			path /assets/*
+			file
+		}
+		# Exclusive matchers: Caddy orders header directives itself, so an unmatched one would
+		# run last and overwrite the asset's.
+		@fresh not {
+			path /assets/*
+			file
+		}
+		header @fresh Cache-Control no-cache
+		header @asset Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+}

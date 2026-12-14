@@ -1,0 +1,6 @@
+pnpm-lock.yaml
+dist/
+dist-types/
+vendor/
+# Hand-written docs; merged ADRs must not change shape.
+*.md
