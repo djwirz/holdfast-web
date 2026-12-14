@@ -1,13 +1,8 @@
 // What the auction page shows, as a pure reducer over the SSE stream (ADR 0004). Events
 // carry the auction version; anything at or below the version already applied is ignored,
 // so a reconnect's replay can't double-count a bid or move the price backwards.
-import {
-  type AuctionEvent,
-  type AuctionSnapshot,
-  type AuctionStatus,
-  formatCents,
-  cents,
-} from '@holdfast/shared';
+import type { AuctionEvent, AuctionSnapshot, AuctionStatus } from './contract.ts';
+import { cents, formatCents } from './money.ts';
 
 export interface AuctionView {
   snapshot: AuctionSnapshot;

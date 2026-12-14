@@ -1,6 +1,6 @@
 // The page's calls to the server (spec §6). Same origin, so the session cookie and the
 // Origin header the server checks come with every request on their own.
-import type { AuctionSnapshot, AuctionStatus } from '@holdfast/shared';
+import type { AuctionSnapshot, AuctionStatus } from './contract.ts';
 
 export class ApiError extends Error {
   readonly status: number;

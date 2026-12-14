@@ -1,4 +1,4 @@
-import type { AuctionSnapshot } from '@holdfast/shared';
+import type { AuctionSnapshot } from './contract.ts';
 import { describe, expect, it } from 'vitest';
 import { type AuctionView, apply, describeOutcome } from './live.ts';
 
