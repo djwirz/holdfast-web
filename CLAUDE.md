@@ -11,6 +11,7 @@ The page, its image and its tests are here (ADR 0002). The demo GIF recording is
 - `pnpm dev`: the page on :5173 (Vite), forwarding `/api` to `HOLDFAST_API` (default `http://localhost:3000`). Start an API from its own repo, with `APP_ORIGIN=http://localhost:5173`.
 - `pnpm image`: builds `Dockerfile.web`. It needs `API_HOST` to run; `API_PORT` and `PORT` default to 8080; `/_ui/healthz` is its own health.
 - `pnpm test:e2e`: builds the image and runs Playwright against it. Needs `docker compose up -d --wait`, `pnpm holdfast:fetch` (holdfast at the commit pinned in `scripts/fetch-holdfast.sh`) and `pnpm exec playwright install chromium` once.
+- `pnpm test:e2e:ex`: the same tests against holdfast-ex (ADR 0003). Needs `pnpm holdfast:fetch` (for the Stripe fake), `pnpm holdfast-ex:fetch` (holdfast-ex at the commit pinned in `scripts/fetch-holdfast-ex.sh`, compiled with the Elixir and OTP it names) and `docker compose -f vendor/holdfast-ex/compose.yaml up -d --wait`. What differs between the APIs is in `e2e/backends/`.
 - `pnpm test:e2e:stripe`: the real-card flow, by hand, with the test keys in `.env.local`.
 - `pnpm demo:gif`: records `docs/demo.gif` (two bidders, two API instances, real Stripe test mode; checks Stripe's record of the holds), ffmpeg in Docker. Same needs as `pnpm test:e2e:stripe`. holdfast's README shows the GIF, so copy it there when re-recording.
 - `pnpm test:smoke` with `SMOKE_URL=https://…`: checks a deployed UI in front of either API. Signs nobody in, places no bid. `smoke.yml` runs it against each demo after its deploy.

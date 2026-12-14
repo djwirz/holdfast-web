@@ -3,7 +3,7 @@
 // checking Stripe's record, and a bid then places a real hold.
 import { execFileSync } from 'node:child_process';
 import { expect, test } from '@playwright/test';
-import { serverDir, serverEnv } from '../playwright.config.ts';
+import { serverDir, serverEnv } from './backends/holdfast.ts';
 import { addCard, bid, bidder, seedAuction } from './support.ts';
 
 test.skip(process.env['E2E_STRIPE'] !== '1', 'set E2E_STRIPE=1 (pnpm test:e2e:stripe)');
@@ -15,7 +15,7 @@ test.afterAll(() => {
   if (seeded.length === 0) return;
   execFileSync(process.execPath, ['scripts/release-test-holds.ts', ...seeded], {
     cwd: serverDir,
-    env: { ...process.env, ...serverEnv },
+    env: { ...process.env, ...serverEnv('http://localhost:4173') },
     stdio: 'inherit',
   });
 });

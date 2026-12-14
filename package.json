@@ -16,8 +16,10 @@
     "typecheck": "tsc --build",
     "test": "vitest run",
     "holdfast:fetch": "scripts/fetch-holdfast.sh",
+    "holdfast-ex:fetch": "scripts/fetch-holdfast-ex.sh",
     "image": "docker build -f Dockerfile.web -t holdfast-web .",
     "test:e2e": "pnpm image && playwright test --project e2e --project proxy",
+    "test:e2e:ex": "pnpm image && E2E_API=holdfast-ex playwright test --project e2e --project proxy",
     "test:e2e:stripe": "pnpm image && E2E_STRIPE=1 playwright test --project e2e-stripe",
     "demo:gif": "pnpm image && node scripts/demo-gif.ts",
     "test:smoke": "playwright test --project smoke"

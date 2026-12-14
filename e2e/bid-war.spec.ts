@@ -1,6 +1,6 @@
 // Acceptance 1 (spec §11), with the fake: two people in two browsers bid against each
 // other and both see every change live, through the round-robin proxy, so the bid and the
-// stream usually land on different instances and arrive through Redis.
+// stream usually land on different instances (holdfast's run; holdfast-ex's is one node).
 import { expect, test } from '@playwright/test';
 import { bid, bidder, checkInvariants, seedAuction } from './support.ts';
 
@@ -37,8 +37,9 @@ test('two bidders: a bid war, live on both pages, through to the close', async (
 
   // The auction closes on the server's clock; both pages show the sale.
   await expect(bob.getByTestId('result')).toHaveText('You won, at $12.00.', { timeout: 40_000 });
+  // The alias is each API's own: four hex digits from holdfast, six from holdfast-ex.
   await expect(alice.getByTestId('result')).toHaveText(
-    /^Sold to Bidder [0-9a-f]{4} for \$12\.00\.$/,
+    /^Sold to Bidder [0-9a-f]{4,6} for \$12\.00\.$/,
   );
   await expect(alice.getByTestId('announcer')).toHaveText(/The auction ended\. Sold to Bidder/);
 
@@ -47,9 +48,9 @@ test('two bidders: a bid war, live on both pages, through to the close', async (
     await expect(page.getByTestId('recent-bids').locator('li')).toHaveCount(2);
   }
 
-  // And behind the pages: every hold released or captured, no side effect gave up, and all
-  // five invariants hold, though the bids and their cancellations ran on both instances.
+  // And behind the pages: every hold released or captured, and the invariants hold, by the
+  // API's own checker.
   const check = checkInvariants(auction.id);
-  expect(check.output).toContain('0 violations');
+  expect(check.output).toContain(check.holds);
   expect(check.ok, check.output).toBe(true);
 });

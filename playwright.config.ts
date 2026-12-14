@@ -1,34 +1,17 @@
-// End-to-end tests. The page is always the built UI image; the API is holdfast at a pinned
-// commit (scripts/fetch-holdfast.sh): two instances, a round-robin proxy and the shared
-// Stripe fake, with Postgres and Redis from `docker compose up`. `pnpm test:e2e:stripe`
-// runs the card-setup flow against real Stripe test mode with the keys in .env.local, and
-// `pnpm demo:gif` records the README GIF the same way.
+// End-to-end tests. The page is always the built UI image; the API behind it is holdfast or,
+// with E2E_API=holdfast-ex, the Elixir one, each at a pinned commit (e2e/backends/).
+// `pnpm test:e2e:stripe` runs the card-setup flow against real Stripe test mode with the keys
+// in .env.local, and `pnpm demo:gif` records the README GIF the same way, both on holdfast.
 // `pnpm test:smoke` checks an already-running deploy at SMOKE_URL and starts nothing.
 import { existsSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
+import { backend } from './e2e/backend.ts';
+import { stripe } from './e2e/backends/holdfast.ts';
 
-const stripe = process.env['E2E_STRIPE'] === '1' || process.env['DEMO_GIF'] === '1';
 const smokeUrl = process.env['SMOKE_URL'];
 const WEB = smokeUrl ?? 'http://localhost:4173';
 
-/** Holdfast's server package, where its entry points are run from. */
-const serverDir = resolve(import.meta.dirname, 'vendor/holdfast/server');
-
 if (stripe && existsSync('.env.local')) process.loadEnvFile('.env.local');
-
-// The server's settings for the run. The fake is forced by blanking the key unless this
-// is the Stripe run.
-const serverEnv: Record<string, string> = {
-  NODE_ENV: 'development',
-  APP_ORIGIN: WEB,
-  DEV_SIGN_IN: '1',
-  SESSION_SECRET: process.env['SESSION_SECRET'] ?? 'e2e-only-not-a-secret-000000000000000',
-  DATABASE_URL:
-    process.env['DATABASE_URL'] ?? 'postgres://holdfast:holdfast@localhost:5432/holdfast',
-  REDIS_URL: process.env['REDIS_URL'] ?? 'redis://localhost:6379',
-  ...(stripe ? {} : { STRIPE_SECRET_KEY: '', STRIPE_PUBLISHABLE_KEY: '' }),
-};
 
 export default defineConfig({
   testDir: 'e2e',
@@ -72,14 +55,11 @@ export default defineConfig({
   webServer: smokeUrl
     ? []
     : [
-        {
-          command: 'node src/dev/two-instances.ts',
-          cwd: serverDir,
-          url: 'http://localhost:3000/api/healthz',
-          env: { ...serverEnv, PORT: '3000' },
+        ...backend.servers(WEB).map((server) => ({
+          ...server,
           reuseExistingServer: false,
-          timeout: 60_000,
-        },
+          timeout: 120_000,
+        })),
         {
           command:
             'docker rm -f holdfast-web-e2e >/dev/null 2>&1; exec docker run --rm ' +
@@ -92,5 +72,3 @@ export default defineConfig({
         },
       ],
 });
-
-export { serverDir, serverEnv };
