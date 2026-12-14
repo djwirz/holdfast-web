@@ -3,7 +3,7 @@
 The browser UI for Holdfast, a real-time auction demo where a bid counts only once a Stripe test-mode authorization hold covers it. One image, deployed in front of either API: [holdfast](https://github.com/djwirz/holdfast) (TypeScript) or [holdfast-ex](https://github.com/djwirz/holdfast-ex) (Elixir). Use they/them for Dan.
 
 ## Status
-The page, its image and its tests are here (ADR 0002). The demo GIF recording is here too. holdfast's live demo is served by this image (its ADR 0008); holdfast-ex still serves its own copy of the page, until it declares a UI service.
+The page, its image and its tests are here (ADR 0002). The demo GIF recording is here too. The live demos of both holdfast and holdfast-ex are served by this image.
 
 ## Commands
 - Node 26 (`.nvmrc`), pnpm via corepack.
