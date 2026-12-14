@@ -1,13 +1,14 @@
 // End-to-end tests. The page is always the built UI image; the API is holdfast at a pinned
 // commit (scripts/fetch-holdfast.sh): two instances, a round-robin proxy and the shared
 // Stripe fake, with Postgres and Redis from `docker compose up`. `pnpm test:e2e:stripe`
-// runs the card-setup flow against real Stripe test mode with the keys in .env.local.
+// runs the card-setup flow against real Stripe test mode with the keys in .env.local, and
+// `pnpm demo:gif` records the README GIF the same way.
 // `pnpm test:smoke` checks an already-running deploy at SMOKE_URL and starts nothing.
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
 
-const stripe = process.env['E2E_STRIPE'] === '1';
+const stripe = process.env['E2E_STRIPE'] === '1' || process.env['DEMO_GIF'] === '1';
 const smokeUrl = process.env['SMOKE_URL'];
 const WEB = smokeUrl ?? 'http://localhost:4173';
 
@@ -42,7 +43,7 @@ export default defineConfig({
   projects: [
     {
       name: 'e2e',
-      testIgnore: /(stripe|smoke|proxy)\.spec\.ts/,
+      testIgnore: /(stripe|smoke|proxy|demo)\.spec\.ts/,
       use: { ...devices['Desktop Chrome'] },
     },
     {
@@ -59,6 +60,12 @@ export default defineConfig({
     {
       name: 'e2e-stripe',
       testMatch: /stripe\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      // By hand: pnpm demo:gif records the README GIF (real Stripe test mode).
+      name: 'demo',
+      testMatch: /demo\.spec\.ts/,
       use: { ...devices['Desktop Chrome'] },
     },
   ],
