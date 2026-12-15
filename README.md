@@ -44,4 +44,6 @@ docker compose -f vendor/holdfast-ex/compose.yaml up -d --wait
 
 ```bash
 pnpm test:e2e:ex
-``` To work on the page, start an API from its repo and run `pnpm dev`. `pnpm demo:gif` records the two-bidder GIF in holdfast's README, against real Stripe test mode (keys in `.env.local`).
+```
+
+To work on the page, start an API from its repo and run `pnpm dev`. `pnpm demo:gif` records the two-bidder GIF in holdfast's README, against real Stripe test mode (keys in `.env.local`).
