@@ -5,6 +5,8 @@ import { AuctionPage } from './AuctionPage.tsx';
 import { Header } from './Header.tsx';
 import { RETRY_MS, navigate, usePath } from './hooks.ts';
 import { money } from './live.ts';
+import '@djwirzz/tokens/holdfast.css';
+import '@djwirzz/tokens/holdfast.compat.css';
 import './styles.css';
 
 function App() {
