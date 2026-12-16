@@ -25,6 +25,7 @@
     "test:smoke": "playwright test --project smoke"
   },
   "dependencies": {
+    "@djwirzz/tokens": "0.1.1",
     "@stripe/react-stripe-js": "8.0.0",
     "@stripe/stripe-js": "10.5.0",
     "react": "^19.3.1",

@@ -1,4 +1,5 @@
-# Monthly, grouped version updates. Runtimes are held on purpose: their major versions are
+# Grouped version updates, monthly except for npm, which is weekly so that a release of our own
+# packages becomes a PR within days. Runtimes are held on purpose: their major versions are
 # ignored here and change by hand. The holdfast commit the tests use is pinned by hand too
 # (scripts/fetch-holdfast.sh).
 version: 2
@@ -6,9 +7,14 @@ updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: monthly
-    # Majors are left out of the group, so one that breaks can't hold up the rest.
+      interval: weekly
     groups:
+      # Our own design tokens (ADR 0004): every update type, in a PR of their own, so a token
+      # release isn't held back by other updates or mixed into them. A group is taken first-match,
+      # so this one sits above the catch-all.
+      djwirzz:
+        patterns: ['@djwirzz/*']
+      # Majors are left out of the group, so one that breaks can't hold up the rest.
       npm-minor-and-patch:
         patterns: ['*']
         update-types: [minor, patch]
