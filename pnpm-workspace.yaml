@@ -1,0 +1,4 @@
+# Our own packages are trusted: no release-age hold on them (ADR 0005). Everything else keeps
+# pnpm's default age policy.
+minimumReleaseAgeExclude:
+  - '@djwirzz/*'

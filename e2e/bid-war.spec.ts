@@ -18,7 +18,9 @@ test('two bidders: a bid war, live on both pages, through to the close', async (
   await bid(alice, '10.00');
   await expect(alice.getByTestId('bid-status')).toHaveText('Your bid is the high bid.');
   await expect(bob.getByTestId('current-price')).toHaveText('$10.00');
-  await expect(bob.getByTestId('announcer')).toHaveText(/New high bid \$10\.00 by Bidder/);
+  await expect(bob.locator('pb-announcer [role="status"]')).toHaveText(
+    /New high bid \$10\.00 by Bidder/,
+  );
   // The minimum moved, and Bob's form follows it.
   await expect(bob.getByLabel(/Your bid in dollars/)).toHaveValue('11.00');
 
@@ -41,7 +43,9 @@ test('two bidders: a bid war, live on both pages, through to the close', async (
   await expect(alice.getByTestId('result')).toHaveText(
     /^Sold to Bidder [0-9a-f]{4,6} for \$12\.00\.$/,
   );
-  await expect(alice.getByTestId('announcer')).toHaveText(/The auction ended\. Sold to Bidder/);
+  await expect(alice.locator('pb-announcer [role="status"]')).toHaveText(
+    /The auction ended\. Sold to Bidder/,
+  );
 
   // Both pages saw the same history, newest first.
   for (const page of [alice, bob]) {

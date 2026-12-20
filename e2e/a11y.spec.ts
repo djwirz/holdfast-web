@@ -24,10 +24,23 @@ test('home and auction pages pass axe', async ({ page, browser }) => {
   await expectNoSeriousViolations(signedIn);
 });
 
+test('home and auction pages pass axe in dark mode', async ({ browser }) => {
+  const auction = seedAuction(60);
+  const context = await browser.newContext({ colorScheme: 'dark' });
+  const page = await context.newPage();
+  await page.goto('/');
+  await expect(page.getByRole('link', { name: auction.title })).toBeVisible();
+  await expectNoSeriousViolations(page);
+  await page.getByRole('link', { name: auction.title }).click();
+  await expect(page.getByText('Live', { exact: true })).toBeVisible();
+  await expectNoSeriousViolations(page);
+  await context.close();
+});
+
 test('price changes are announced through a polite live region', async ({ browser }) => {
   const auction = seedAuction(60);
   const page = await bidder(browser, 'listener', `/auctions/${auction.id}`);
-  const announcer = page.getByTestId('announcer');
+  const announcer = page.locator('pb-announcer [role="status"]');
   await expect(announcer).toHaveAttribute('aria-live', 'polite');
   await expect(announcer).toHaveAttribute('aria-atomic', 'true');
 });

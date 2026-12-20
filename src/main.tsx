@@ -1,12 +1,16 @@
-import { StrictMode, useCallback, useEffect, useState } from 'react';
+import { StrictMode, useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { type AuctionSummary, type Config, type Me, api } from './api.ts';
 import { AuctionPage } from './AuctionPage.tsx';
 import { Header } from './Header.tsx';
 import { RETRY_MS, navigate, usePath } from './hooks.ts';
 import { money } from './live.ts';
+import { statusPill } from './pill.ts';
 import '@djwirzz/tokens/holdfast.css';
 import '@djwirzz/tokens/holdfast.compat.css';
+import '@djwirzz/components/announcer';
+import '@djwirzz/components/state-pill';
+import type { PbAnnouncer } from '@djwirzz/components';
 import './styles.css';
 
 function App() {
@@ -15,6 +19,11 @@ function App() {
   const [me, setMe] = useState<Me | null>(null);
   // Counted, so that each failure schedules the next try.
   const [failures, setFailures] = useState(0);
+  // The page's one live region, in place from the first render so the first message is heard.
+  const announcer = useRef<PbAnnouncer>(null);
+  const announce = useCallback((text: string) => {
+    void announcer.current?.announce(text);
+  }, []);
 
   const refresh = useCallback(() => {
     Promise.all([api.config(), api.me()]).then(
@@ -51,6 +60,7 @@ function App() {
   const canBid = Boolean(me) && (!config.cardRequired || Boolean(me?.hasCard));
   return (
     <>
+      <pb-announcer ref={announcer} />
       <Header config={config} me={me} onChange={refresh} />
       {auctionId ? (
         // Keyed by who's signed in, so the stream restarts and the snapshot says which
@@ -60,12 +70,18 @@ function App() {
           auctionId={auctionId}
           me={me}
           canBid={canBid}
+          announce={announce}
         />
       ) : (
         <Home />
       )}
     </>
   );
+}
+
+function PillFor({ status }: { status: AuctionSummary['status'] }) {
+  const pill = statusPill(status);
+  return <pb-state-pill state={pill.state} label={pill.label} />;
 }
 
 function Home() {
@@ -113,7 +129,7 @@ function Home() {
               >
                 {a.title}
               </a>
-              <span className={`status status-${a.status}`}>{a.status}</span>
+              <PillFor status={a.status} />
               <span>{a.currentHigh === null ? 'no bids' : money(a.currentHigh)}</span>
             </li>
           ))}
