@@ -2,10 +2,22 @@ import { type SubmitEvent, useEffect, useRef, useState } from 'react';
 import { ApiError, type Me, type OwnBid, api } from './api.ts';
 import { navigate, useAuctionStream, useNow } from './hooks.ts';
 import { type AuctionView, describeOutcome, money } from './live.ts';
+import { auctionPill } from './pill.ts';
 
-export function AuctionPage(props: { auctionId: string; me: Me | null; canBid: boolean }) {
+export function AuctionPage(props: {
+  auctionId: string;
+  me: Me | null;
+  canBid: boolean;
+  announce: (text: string) => void;
+}) {
   const { view, connection } = useAuctionStream(props.auctionId);
   const now = useNow();
+  const { announce } = props;
+  const announcement = view?.announcement ?? '';
+  // Screen readers hear each change once, politely, without moving focus.
+  useEffect(() => {
+    announce(announcement);
+  }, [announce, announcement]);
 
   if (connection === 'gone' && !view) {
     return (
@@ -26,18 +38,13 @@ export function AuctionPage(props: { auctionId: string; me: Me | null; canBid: b
   const { auction, currentHigh, recentBids, you } = view.snapshot;
   const open = auction.status === 'open';
   const msLeft = Date.parse(auction.endsAt) - now;
+  const pill = auctionPill(auction.status, view.result !== null, connection);
 
   return (
     <main className="auction">
       <h1>{auction.title}</h1>
-      <p className={`connection connection-${connection}`}>
-        {view.result
-          ? 'Ended'
-          : connection === 'live'
-            ? 'Live'
-            : connection === 'reconnecting'
-              ? 'Reconnecting…'
-              : 'Connecting…'}
+      <p className="connection">
+        <pb-state-pill state={pill.state} label={pill.label} />
       </p>
 
       <section className="price" aria-labelledby="price-label">
@@ -49,15 +56,6 @@ export function AuctionPage(props: { auctionId: string; me: Me | null; canBid: b
           {currentHigh
             ? `by ${currentHigh.bidder === you ? 'you' : currentHigh.bidder}`
             : `Starting at ${money(auction.startingPrice)}`}
-        </p>
-        {/* Screen readers hear each change once, politely, without moving focus. */}
-        <p
-          className="visually-hidden"
-          aria-live="polite"
-          aria-atomic="true"
-          data-testid="announcer"
-        >
-          {view.announcement}
         </p>
       </section>
 

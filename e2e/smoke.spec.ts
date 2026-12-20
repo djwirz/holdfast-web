@@ -19,7 +19,11 @@ test('a visitor sees a live auction, streaming, with no serious accessibility pr
 }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Auctions' })).toBeVisible();
-  const live = page.getByRole('listitem').filter({ hasText: /open/ }).first();
+  // The pill's own state is the contract; its wording ("Open") is the component's to change.
+  const live = page
+    .getByRole('listitem')
+    .filter({ has: page.locator('pb-state-pill[state="open"]') })
+    .first();
   await expect(live).toBeVisible();
   await live.getByRole('link').click();
 
