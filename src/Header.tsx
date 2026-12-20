@@ -37,15 +37,14 @@ export function Header(props: { config: Config; me: Me | null; onChange: () => v
             <span>
               Signed in as <strong>{me.user.login}</strong>
             </span>
-            <button
-              type="button"
-              className="link"
+            <pb-button
+              variant="quiet"
               onClick={() => {
                 void api.signOut().then(onChange);
               }}
             >
               Sign out
-            </button>
+            </pb-button>
           </>
         ) : (
           <>
@@ -67,7 +66,7 @@ export function Header(props: { config: Config; me: Me | null; onChange: () => v
                   required
                   aria-describedby={error ? 'dev-login-error' : undefined}
                 />
-                <button type="submit">Sign in</button>
+                <pb-button type="submit">Sign in</pb-button>
                 {error && (
                   <span id="dev-login-error" role="alert" className="error">
                     {error}
