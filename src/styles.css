@@ -45,6 +45,12 @@ main,
   align-items: center;
 }
 
+/* A field has its label above it, so its button lines up with the box, not the label. */
+.dev-sign-in,
+.bid-form .row {
+  align-items: flex-end;
+}
+
 a {
   color: var(--accent);
 }
@@ -52,16 +58,6 @@ a {
 :focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
-}
-
-input {
-  font: inherit;
-  padding: 0.4rem 0.6rem;
-  border: 1px solid var(--muted);
-  border-radius: 6px;
-  background: var(--surface);
-  color: var(--text);
-  min-width: 0;
 }
 
 /* The sign-in link looks like a button; real buttons are pb-button. */
@@ -124,13 +120,8 @@ input {
   margin: 1rem 0;
 }
 
-.bid-form label {
-  display: block;
-  margin-bottom: 0.4rem;
-}
-
-.bid-form input {
-  width: 9rem;
+.bid-form pb-field {
+  width: 12rem;
 }
 
 .result {
