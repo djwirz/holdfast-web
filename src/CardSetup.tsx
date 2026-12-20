@@ -27,14 +27,13 @@ export function CardSetup(props: { publishableKey: string; onSaved: () => void }
           <CardForm onSaved={props.onSaved} />
         </Elements>
       ) : (
-        <button
-          type="button"
+        <pb-button
           onClick={() => {
             setOpen(true);
           }}
         >
           Add a card
-        </button>
+        </pb-button>
       )}
     </section>
   );
@@ -74,9 +73,9 @@ function CardForm(props: { onSaved: () => void }) {
       <div className="card-field">
         <CardElement options={{ hidePostalCode: false }} />
       </div>
-      <button type="submit" disabled={!stripe || busy}>
-        {busy ? 'Saving…' : 'Save card'}
-      </button>
+      <pb-button type="submit" disabled={!stripe} loading={busy}>
+        Save card
+      </pb-button>
       {error && (
         <p id="card-error" role="alert" className="error">
           {error}

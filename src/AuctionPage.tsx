@@ -219,9 +219,9 @@ function BidForm(props: { auctionId: string; view: AuctionView; me: Me | null; c
           }}
           aria-describedby="bid-status"
         />
-        <button type="submit" disabled={busy}>
-          {busy ? 'Bidding…' : 'Bid'}
-        </button>
+        <pb-button type="submit" loading={busy}>
+          Bid
+        </pb-button>
       </div>
       <p id="bid-status" role="status" data-testid="bid-status">
         {status}
