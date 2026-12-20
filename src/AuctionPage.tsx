@@ -44,7 +44,7 @@ export function AuctionPage(props: {
     <main className="auction">
       <h1>{auction.title}</h1>
       <p className="connection">
-        <pb-state-pill state={pill.state} label={pill.label} />
+        <pb-state-pill state={pill.state} label={pill.label ?? ''} />
       </p>
 
       <section className="price" aria-labelledby="price-label">
@@ -205,19 +205,17 @@ function BidForm(props: { auctionId: string; view: AuctionView; me: Me | null; c
   return (
     <form className="bid-form" onSubmit={(e) => void submit(e)} aria-labelledby="bid-title">
       <h2 id="bid-title">Place a bid</h2>
-      <label htmlFor="bid-amount">Your bid in dollars (minimum {money(minimum)})</label>
       <div className="row">
-        <span aria-hidden="true">$</span>
-        <input
-          id="bid-amount"
-          inputMode="decimal"
-          autoComplete="off"
+        <pb-field
+          label="Your bid in dollars"
+          hint={`Minimum ${money(minimum)}`}
+          inputmode="decimal"
+          autocomplete="off"
           value={dollars}
-          onChange={(e) => {
-            setDollars(e.target.value);
+          onInput={(e) => {
+            setDollars(e.currentTarget.value);
             setEdited(true);
           }}
-          aria-describedby="bid-status"
         />
         <pb-button type="submit" loading={busy}>
           Bid

@@ -52,7 +52,11 @@ test('a bid can be placed with the keyboard alone', async ({ browser }) => {
   await expect(input).toBeVisible();
   // Tab from the top of the page until the bid input has focus.
   await page.locator('body').focus();
-  for (let i = 0; i < 20 && !(await input.evaluate((el) => el === document.activeElement)); i++) {
+  // The input is inside the field's shadow root, where `document.activeElement` is the field
+  // itself, so ask the input's own root which element has focus.
+  const hasFocus = () =>
+    input.evaluate((el) => (el.getRootNode() as Document | ShadowRoot).activeElement === el);
+  for (let i = 0; i < 20 && !(await hasFocus()); i++) {
     await page.keyboard.press('Tab');
   }
   await expect(input).toBeFocused();

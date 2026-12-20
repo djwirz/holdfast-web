@@ -55,16 +55,14 @@ export function Header(props: { config: Config; me: Me | null; onChange: () => v
             )}
             {config.devSignIn && (
               <form className="dev-sign-in" onSubmit={(e) => void devSignIn(e)}>
-                <label htmlFor="dev-login">Dev sign-in name</label>
-                <input
-                  id="dev-login"
+                <pb-field
+                  label="Dev sign-in name"
                   value={login}
-                  onChange={(e) => {
-                    setLogin(e.target.value);
+                  onInput={(e) => {
+                    setLogin(e.currentTarget.value);
                   }}
                   pattern="[A-Za-z0-9\-]{1,39}"
                   required
-                  aria-describedby={error ? 'dev-login-error' : undefined}
                 />
                 <pb-button type="submit">Sign in</pb-button>
                 {error && (
