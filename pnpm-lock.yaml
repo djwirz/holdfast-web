@@ -176,8 +176,8 @@ importers:
   .:
     dependencies:
       '@djwirzz/components':
-        specifier: 0.4.0
-        version: 0.4.0(@djwirzz/tokens@0.3.0)
+        specifier: 0.9.0
+        version: 0.9.0(@djwirzz/tokens@0.3.0)
       '@djwirzz/tokens':
         specifier: 0.3.0
         version: 0.3.0
@@ -251,8 +251,8 @@ packages:
   '@cacheable/utils@2.5.0':
     resolution: {integrity: sha512-buipgOVDkkPXNR5+xBpDw7Zk2n1EvU7qBJCNUcL7rhQ//kfpOXPAvQ511Os0vpLYJ1pZnvudNytkQt2hst3wqA==}
 
-  '@djwirzz/components@0.4.0':
-    resolution: {integrity: sha512-yWChxXx8DZdq90lgAA5pJ+AVDu89yzrvhiRAh2n/1EqTYS0/NwAyZpjiW1YDhFvS3SJnYMDCyBWMd0J2mLvqXg==}
+  '@djwirzz/components@0.9.0':
+    resolution: {integrity: sha512-GXIg15Gl+hwnt/+PW1xzoCyb7XNEH137Qbfi6xTqN1Bp9Pk6eE0QbpqftRGtMej7Y8olvt//NUMC4jEtHAUV3A==}
     peerDependencies:
       '@djwirzz/tokens': ^0.3.0
 
@@ -1180,7 +1180,7 @@ snapshots:
       hashery: 1.5.1
       keyv: 5.6.0
 
-  '@djwirzz/components@0.4.0(@djwirzz/tokens@0.3.0)':
+  '@djwirzz/components@0.9.0(@djwirzz/tokens@0.3.0)':
     dependencies:
       '@djwirzz/tokens': 0.3.0
       lit: 3.3.3
