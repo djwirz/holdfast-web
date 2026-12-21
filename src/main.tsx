@@ -10,6 +10,7 @@ import '@djwirzz/tokens/holdfast.css';
 import '@djwirzz/tokens/holdfast.compat.css';
 import '@djwirzz/components/announcer';
 import '@djwirzz/components/button';
+import '@djwirzz/components/countdown';
 import '@djwirzz/components/field';
 import '@djwirzz/components/state-pill';
 import type { PbAnnouncer } from '@djwirzz/components';

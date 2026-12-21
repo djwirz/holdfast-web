@@ -1,6 +1,7 @@
 import { type SubmitEvent, useEffect, useRef, useState } from 'react';
 import { ApiError, type Me, type OwnBid, api } from './api.ts';
-import { navigate, useAuctionStream, useNow } from './hooks.ts';
+import { clockState, countdownFor } from './countdown.ts';
+import { navigate, useAuctionStream } from './hooks.ts';
 import { type AuctionView, describeOutcome, money } from './live.ts';
 import { auctionPill } from './pill.ts';
 
@@ -11,7 +12,6 @@ export function AuctionPage(props: {
   announce: (text: string) => void;
 }) {
   const { view, connection } = useAuctionStream(props.auctionId);
-  const now = useNow();
   const { announce } = props;
   const announcement = view?.announcement ?? '';
   // Screen readers hear each change once, politely, without moving focus.
@@ -37,7 +37,7 @@ export function AuctionPage(props: {
 
   const { auction, currentHigh, recentBids, you } = view.snapshot;
   const open = auction.status === 'open';
-  const msLeft = Date.parse(auction.endsAt) - now;
+  const clock = countdownFor(auction);
   const pill = auctionPill(auction.status, view.result !== null, connection);
 
   return (
@@ -62,14 +62,18 @@ export function AuctionPage(props: {
       {view.result ? (
         <Result view={view} />
       ) : (
-        <p className="countdown">
-          {auction.status === 'scheduled'
-            ? `Opens ${new Date(auction.startsAt).toLocaleString()}`
-            : msLeft > 0
-              ? `Ends in about ${formatDuration(msLeft)}`
-              : 'Ending now…'}
-          <span className="muted"> (the server’s clock decides the exact moment)</span>
-        </p>
+        <pb-countdown
+          target={clock.target}
+          mode={clock.mode}
+          from={clock.from}
+          state={clockState(connection)}
+        >
+          <span slot="caveat" className="muted">
+            {auction.status === 'scheduled' &&
+              `Opens ${new Date(auction.startsAt).toLocaleString()}. `}
+            The server’s clock decides the exact moment.
+          </span>
+        </pb-countdown>
       )}
 
       {open && !view.result && (
@@ -127,14 +131,6 @@ function Result({ view }: { view: AuctionView }) {
       </p>
     </>
   );
-}
-
-function formatDuration(ms: number): string {
-  const s = Math.ceil(ms / 1000);
-  if (s < 60) return `${String(s)}s`;
-  const m = Math.floor(s / 60);
-  if (m < 60) return `${String(m)}m ${String(s % 60)}s`;
-  return `${String(Math.floor(m / 60))}h ${String(m % 60)}m`;
 }
 
 const toCents = (dollars: string): number | null =>
