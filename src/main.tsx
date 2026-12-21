@@ -12,6 +12,7 @@ import '@djwirzz/components/announcer';
 import '@djwirzz/components/button';
 import '@djwirzz/components/countdown';
 import '@djwirzz/components/field';
+import '@djwirzz/components/live-price';
 import '@djwirzz/components/state-pill';
 import type { PbAnnouncer } from '@djwirzz/components';
 import './styles.css';

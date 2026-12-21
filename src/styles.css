@@ -99,14 +99,6 @@ a {
   justify-self: start;
 }
 
-.price .amount {
-  font-size: 2.75rem;
-  font-weight: 700;
-  margin: 0;
-  font-variant-numeric: tabular-nums;
-}
-
-.price h2,
 .bid-form h2 {
   font-size: 1rem;
   margin-bottom: 0.25rem;

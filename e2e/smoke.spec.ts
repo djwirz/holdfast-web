@@ -29,7 +29,9 @@ test('a visitor sees a live auction, streaming, with no serious accessibility pr
 
   // "Live" means the SSE snapshot arrived through the edge and the proxy.
   await expect(page.getByText('Live', { exact: true })).toBeVisible();
-  await expect(page.getByTestId('current-price')).toBeVisible();
+  // The host, not the price's text: an auction with no bids shows "No bids yet" inside the
+  // element and has no price text to find.
+  await expect(page.locator('pb-live-price')).toBeVisible();
 
   // A page route loaded directly (not through the app) gets the app shell too.
   await page.reload();

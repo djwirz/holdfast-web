@@ -78,3 +78,13 @@ test('the countdown is a timer that names the time left, and is not read out eac
   // A timer is not a live region: nothing here is spoken as the digits change.
   await expect(timer).not.toHaveAttribute('aria-live', /.*/);
 });
+
+test('an auction with no bids says so in words, never as a zero price', async ({ page }) => {
+  const auction = seedAuction(300);
+  await page.goto(`/auctions/${auction.id}`);
+  const price = page.locator('pb-live-price');
+  await expect(price).toContainText('No bids yet');
+  await expect(price).toContainText('Starting at');
+  await expect(price).not.toContainText('$0.00');
+  await expect(page.getByTestId('current-price')).toHaveCount(0);
+});
