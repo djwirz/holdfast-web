@@ -47,17 +47,21 @@ export function AuctionPage(props: {
         <pb-state-pill state={pill.state} label={pill.label ?? ''} />
       </p>
 
-      <section className="price" aria-labelledby="price-label">
-        <h2 id="price-label">{view.result ? 'Final price' : 'Current high bid'}</h2>
-        <p className="amount" data-testid="current-price">
-          {currentHigh ? money(currentHigh.amount) : 'No bids yet'}
-        </p>
-        <p className="muted">
+      <pb-live-price
+        value={currentHigh?.amount ?? null}
+        empty={currentHigh === null}
+        empty-text="No bids yet"
+        label={view.result ? 'Final price' : 'Current high bid'}
+        outcome={view.result ? 'final' : 'open'}
+        state={clockState(connection)}
+      >
+        {currentHigh && <span data-testid="current-price">{money(currentHigh.amount)}</span>}
+        <span slot="detail" className="muted">
           {currentHigh
             ? `by ${currentHigh.bidder === you ? 'you' : currentHigh.bidder}`
             : `Starting at ${money(auction.startingPrice)}`}
-        </p>
-      </section>
+        </span>
+      </pb-live-price>
 
       {view.result ? (
         <Result view={view} />
