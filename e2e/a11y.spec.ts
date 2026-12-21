@@ -66,3 +66,15 @@ test('a bid can be placed with the keyboard alone', async ({ browser }) => {
   await expect(page.getByTestId('bid-status')).toHaveText('Your bid is the high bid.');
   await expect(page.getByTestId('current-price')).toHaveText('$15.00');
 });
+
+test('the countdown is a timer that names the time left, and is not read out each second', async ({
+  page,
+}) => {
+  const auction = seedAuction(300);
+  await page.goto(`/auctions/${auction.id}`);
+  const timer = page.getByRole('timer');
+  // The accessible name is the element's coarse reading, not its wording on the screen.
+  await expect(timer).toHaveAttribute('aria-label', /^Ends in /);
+  // A timer is not a live region: nothing here is spoken as the digits change.
+  await expect(timer).not.toHaveAttribute('aria-live', /.*/);
+});
