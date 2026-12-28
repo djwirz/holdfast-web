@@ -176,11 +176,11 @@ importers:
   .:
     dependencies:
       '@djwirzz/components':
-        specifier: 0.9.0
-        version: 0.9.0(@djwirzz/tokens@0.3.0)
+        specifier: 0.12.0
+        version: 0.12.0(@djwirzz/tokens@0.4.0)
       '@djwirzz/tokens':
-        specifier: 0.3.0
-        version: 0.3.0
+        specifier: 0.4.0
+        version: 0.4.0
       '@stripe/react-stripe-js':
         specifier: 8.0.1
         version: 8.0.1(@stripe/stripe-js@10.5.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -251,13 +251,13 @@ packages:
   '@cacheable/utils@2.5.0':
     resolution: {integrity: sha512-buipgOVDkkPXNR5+xBpDw7Zk2n1EvU7qBJCNUcL7rhQ//kfpOXPAvQ511Os0vpLYJ1pZnvudNytkQt2hst3wqA==}
 
-  '@djwirzz/components@0.9.0':
-    resolution: {integrity: sha512-GXIg15Gl+hwnt/+PW1xzoCyb7XNEH137Qbfi6xTqN1Bp9Pk6eE0QbpqftRGtMej7Y8olvt//NUMC4jEtHAUV3A==}
+  '@djwirzz/components@0.12.0':
+    resolution: {integrity: sha512-rvtXOxmIfQPSHtbO+n8hHIhY8as0G0uukT0nQg542UxHZZWPdjtnrFaDwFWe32/l99Gu12fEBvZ2nhncfK08jQ==}
     peerDependencies:
-      '@djwirzz/tokens': ^0.3.0
+      '@djwirzz/tokens': ^0.4.0
 
-  '@djwirzz/tokens@0.3.0':
-    resolution: {integrity: sha512-XmqU93S86O6F+2PVD289WCx5EDTgjRf7dAkQX891kveM0ZwdMO2P/GXwLd8Iql28uifc+uTyw5H2GRQqU7OHaA==}
+  '@djwirzz/tokens@0.4.0':
+    resolution: {integrity: sha512-t6GTQd0wzybd2mFZnWLZhWqEwInp2o2lplobMrbz62MC04I2cKBXcHMYN0QhPwhyMeMLqV5LHWHiGr9vvez8Sg==}
 
   '@eslint-community/eslint-utils@4.10.1':
     resolution: {integrity: sha512-cuadcxVFE8sDK6iWJbs8Sn0av2Nrh2QSGQhVlBW9AaAHqHwjWsZHT8LJ4hFGPh7ASBV2deFdM7H/DPjulmh8rg==}
@@ -1180,12 +1180,12 @@ snapshots:
       hashery: 1.5.1
       keyv: 5.6.0
 
-  '@djwirzz/components@0.9.0(@djwirzz/tokens@0.3.0)':
+  '@djwirzz/components@0.12.0(@djwirzz/tokens@0.4.0)':
     dependencies:
-      '@djwirzz/tokens': 0.3.0
+      '@djwirzz/tokens': 0.4.0
       lit: 3.3.3
 
-  '@djwirzz/tokens@0.3.0': {}
+  '@djwirzz/tokens@0.4.0': {}
 
   '@eslint-community/eslint-utils@4.10.1(eslint@10.17.0)':
     dependencies:
